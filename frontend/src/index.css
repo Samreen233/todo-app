@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-primary: #6366f1;
+  --color-brand-dark: #0f172a;
+  --color-brand-accent: #10b981;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-950 text-slate-200 antialiased;
+    background-image: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+    min-height: 100vh;
+  }
+}
+
+/* Custom Glassmorphism Utility */
+.glass-card {
+  @apply bg-white/5 backdrop-blur-lg border border-white/10 shadow-2xl;
+}
