@@ -4,7 +4,7 @@ const auth = require("../middleware/auth");
 const { register, login, logout, getMe } = require("../controllers/auth");
 
 router.post("/register", register);
-router.post("/login", login);
+router.post("/", login);
 router.post("/logout", logout);
 router.get("/me", auth, getMe);
 

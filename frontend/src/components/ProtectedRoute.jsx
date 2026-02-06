@@ -22,7 +22,7 @@ const ProtectedRoute = ({ children }) => {
   // 2. If no user is found, redirect to login
   // We save the 'state' so we can send them back where they were after login
   if (!user) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/" state={{ from: location }} replace />;
   }
 
   // 3. If user exists, render the protected component (e.g., Dashboard)

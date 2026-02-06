@@ -27,11 +27,17 @@ const SortableTodoItem = ({ todo, onToggle, onDelete, onEdit }) => {
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    zIndex: isDragging ? 50 : 0,
   };
 
   const handleSave = () => {
-    onEdit(todo._id, editValue);
+    if (editValue.trim() && editValue !== todo.title) {
+      onEdit(todo._id, editValue);
+    }
+    setIsEditing(false);
+  };
+
+  const handleCancel = () => {
+    setEditValue(todo.title);
     setIsEditing(false);
   };
 
@@ -41,23 +47,27 @@ const SortableTodoItem = ({ todo, onToggle, onDelete, onEdit }) => {
       style={style}
       className={`group flex items-center justify-between p-5 rounded-2xl border transition-all duration-300 ${
         isDragging
-          ? "bg-indigo-600/20 border-indigo-500 scale-105 shadow-2xl z-50"
+          ? "bg-indigo-600/20 border-indigo-500 scale-[1.02] shadow-2xl z-50 ring-2 ring-indigo-500/20"
           : "bg-slate-900/40 border-white/5 hover:border-white/20"
       }`}
     >
       <div className="flex items-center gap-4 flex-1">
-        {/* Drag Handle */}
+        {/* Drag Handle - Only this area triggers drag */}
         <button
           {...attributes}
           {...listeners}
-          className="cursor-grab active:cursor-grabbing text-slate-700 hover:text-indigo-400 p-1"
+          className="cursor-grab active:cursor-grabbing text-slate-700 hover:text-indigo-400 p-1 transition-colors"
+          aria-label="Drag to reorder"
         >
           <GripVertical size={20} />
         </button>
 
         {/* Toggle Check Button */}
         <button
-          onClick={() => onToggle(todo._id, todo.completed)}
+          onClick={(e) => {
+            e.stopPropagation(); // Prevents drag interference
+            onToggle(todo._id, todo.completed);
+          }}
           className="transition-transform active:scale-90"
         >
           {todo.completed ? (
@@ -71,35 +81,39 @@ const SortableTodoItem = ({ todo, onToggle, onDelete, onEdit }) => {
         {isEditing ? (
           <input
             autoFocus
-            className="bg-slate-800 border border-indigo-500/50 rounded-lg px-3 py-1 text-white outline-none w-full max-w-xs"
+            className="bg-slate-800 border border-indigo-500/50 rounded-lg px-3 py-1 text-white outline-none w-full max-w-sm focus:ring-2 focus:ring-indigo-500/20"
             value={editValue}
             onChange={(e) => setEditValue(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSave()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSave();
+              if (e.key === "Escape") handleCancel();
+            }}
+            onBlur={handleSave} // Saves automatically when clicking away
           />
         ) : (
           <span
-            className={`font-medium transition-all ${todo.completed ? "text-slate-600 line-through" : "text-slate-200"}`}
+            className={`font-medium transition-all truncate ${
+              todo.completed ? "text-slate-600 line-through" : "text-slate-200"
+            }`}
           >
             {todo.title}
           </span>
         )}
       </div>
 
-      <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Action Buttons */}
+      <div className="flex items-center gap-1 ml-4 opacity-0 group-hover:opacity-100 transition-opacity">
         {isEditing ? (
           <>
             <button
               onClick={handleSave}
-              className="p-2 text-emerald-400 hover:bg-emerald-400/10 rounded-lg"
+              className="p-2 text-emerald-400 hover:bg-emerald-400/10 rounded-lg transition-colors"
             >
               <Check size={18} />
             </button>
             <button
-              onClick={() => {
-                setIsEditing(false);
-                setEditValue(todo.title);
-              }}
-              className="p-2 text-red-400 hover:bg-red-400/10 rounded-lg"
+              onClick={handleCancel}
+              className="p-2 text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
             >
               <X size={18} />
             </button>
@@ -107,13 +121,19 @@ const SortableTodoItem = ({ todo, onToggle, onDelete, onEdit }) => {
         ) : (
           <>
             <button
-              onClick={() => setIsEditing(true)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsEditing(true);
+              }}
               className="p-2 text-slate-500 hover:text-indigo-400 hover:bg-indigo-400/10 rounded-lg transition-colors"
             >
               <Edit3 size={18} />
             </button>
             <button
-              onClick={() => onDelete(todo._id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(todo._id);
+              }}
               className="p-2 text-slate-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
             >
               <Trash2 size={18} />

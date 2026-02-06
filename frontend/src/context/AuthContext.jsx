@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (credentials) => {
-    const { data } = await api.post("/user/login", credentials);
+    const { data } = await api.post("/user/", credentials);
     setUser(data.user);
     navigate("/dashboard");
   };
@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     await api.post("/user/logout");
     setUser(null);
-    navigate("/login");
+    navigate("/");
   };
 
   return (

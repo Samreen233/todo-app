@@ -25,7 +25,7 @@ export const useAuth = () => {
 
   // 🔑 Login
   const login = async (credentials) => {
-    const { data } = await api.post("/user/login", credentials);
+    const { data } = await api.post("/user/", credentials);
     // console.log("data: ", data.user);
 
     setUser(data.user);
@@ -36,7 +36,7 @@ export const useAuth = () => {
   const logout = async () => {
     await api.post("/user/logout");
     setUser(null);
-    navigate("/login");
+    navigate("/");
   };
 
   return { user, login, logout, loading };

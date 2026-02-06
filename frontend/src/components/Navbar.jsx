@@ -36,7 +36,7 @@ const Navbar = () => {
         ) : (
           /* Logged Out View */
           <div className="flex items-center gap-4">
-            {/* <Link to="/login" className="text-slate-300 hover:text-white transition font-bold">
+            {/* <Link to="/" className="text-slate-300 hover:text-white transition font-bold">
               SIGN IN
             </Link> */}
             <Link
